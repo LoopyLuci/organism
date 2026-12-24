@@ -120,3 +120,7 @@ Apache-2.0. See `LICENSE`.
 ## Bio-Digital Hybrid Cluster
 
 See [docs/integrations/BIO_DIGITAL_HYBRID_CLUSTER.md](docs/integrations/BIO_DIGITAL_HYBRID_CLUSTER.md) for the mapping of Physarum/Mycelium RESEARCH_TIER adapters (`modules/bio_digital/`). Hybrid Studio UI is **not** imported.
+
+## BrainBuilder Cross-Link (organism-brainbuilder-v1)
+
+Organism integrates bidirectionally with BrainBuilder (Z:\Projects\BrainBuilder) via organism_sdk.brainbuilder_bridge and organism brainbuilder ... CLI commands for model discovery, MoE/HEOS/Surgery planning, model import, and evolutionary episode export. See [docs/BRAINBUILDER_INTEGRATION.md](docs/BRAINBUILDER_INTEGRATION.md).

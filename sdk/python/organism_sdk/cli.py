@@ -547,6 +547,57 @@ def _work_replies(args: argparse.Namespace, path: Path) -> int:
     return 0
 
 
+
+def _cmd_brainbuilder(args: argparse.Namespace) -> int:
+    from organism_sdk.brainbuilder_bridge import BrainBuilderBridge, OrganismEpisode
+
+    bridge = BrainBuilderBridge(brainbuilder_root=getattr(args, "brainbuilder_root", None))
+    action = str(args.bb_command)
+    if action == "status":
+        out = bridge.status()
+        _print(out)
+        return 0 if out.get("ok") else 1
+    if action == "models":
+        models = bridge.list_models()
+        _print({"ok": True, "count": len(models), "models": models})
+        return 0
+    if action == "components":
+        _print({"ok": True, **bridge.list_components()})
+        return 0
+    if action == "plan":
+        out = bridge.plan(
+            args.kind,
+            hardware=args.hardware,
+            op=args.op,
+            experts=args.experts,
+            top_k=args.top_k,
+            specialist=args.specialist,
+        )
+        _print(out)
+        return 0 if out.get("ok") else 1
+    if action == "heos-audit":
+        out = bridge.run_heos_audit(with_watchdog=not bool(args.no_watchdog))
+        _print(out)
+        return 0 if out.get("ok") else 1
+    if action == "import-model":
+        out = bridge.import_model_into_organism(args.model_id)
+        _print(out)
+        return 0 if out.get("ok") else 1
+    if action == "export-episode":
+        ep = OrganismEpisode(
+            task_domain=args.task_domain,
+            prompt=args.prompt,
+            response=args.response,
+            fitness_score=float(args.fitness),
+            safety_passed=not bool(args.unsafe),
+            tags=tuple(args.tags or ()),
+        )
+        out = bridge.export_episodes([ep], run_id=args.run_id)
+        _print(out)
+        return 0 if out.get("ok") else 1
+    _print({"ok": False, "error": f"unknown brainbuilder subcommand: {action}"})
+    return 2
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="organism", description="Organism substrate CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -757,6 +808,51 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     p_wrerun.add_argument("ticket")
     p_wrerun.set_defaults(func=_cmd_work)
+
+    # --- BrainBuilder bidirectional cross-link (organism-brainbuilder-v1) ---
+    p_bb = sub.add_parser("brainbuilder", help="BrainBuilder bidirectional cross-link bridge")
+    p_bb.add_argument(
+        "--brainbuilder-root",
+        default=None,
+        help=r"Override BrainBuilder root (default: $BRAINBUILDER_ROOT or Z:\Projects\BrainBuilder)",
+    )
+    bb_sub = p_bb.add_subparsers(dest="bb_command", required=True)
+
+    p_bb_stat = bb_sub.add_parser("status", help="Inspect BrainBuilder cross-link status")
+    p_bb_stat.set_defaults(func=_cmd_brainbuilder)
+
+    p_bb_models = bb_sub.add_parser("models", help="List discovered BrainBuilder models/bundles")
+    p_bb_models.set_defaults(func=_cmd_brainbuilder)
+
+    p_bb_comp = bb_sub.add_parser("components", help="Inspect BrainBuilder components.json summary")
+    p_bb_comp.set_defaults(func=_cmd_brainbuilder)
+
+    p_bb_plan = bb_sub.add_parser("plan", help="Request MoE/HEOS/Surgery plan from BrainBuilder CLI")
+    p_bb_plan.add_argument("--kind", choices=["moe", "heos", "surgery"], default="heos")
+    p_bb_plan.add_argument("--hardware", default="shivati")
+    p_bb_plan.add_argument("--op", default=None)
+    p_bb_plan.add_argument("--experts", type=int, default=None)
+    p_bb_plan.add_argument("--top-k", dest="top_k", type=int, default=None)
+    p_bb_plan.add_argument("--specialist", default=None)
+    p_bb_plan.set_defaults(func=_cmd_brainbuilder)
+
+    p_bb_heos = bb_sub.add_parser("heos-audit", help="Run HEOS v1 advisory-only hardware audit")
+    p_bb_heos.add_argument("--no-watchdog", action="store_true")
+    p_bb_heos.set_defaults(func=_cmd_brainbuilder)
+
+    p_bb_imp = bb_sub.add_parser("import-model", help="Import a BrainBuilder model into Organism")
+    p_bb_imp.add_argument("--model-id", required=True)
+    p_bb_imp.set_defaults(func=_cmd_brainbuilder)
+
+    p_bb_exp = bb_sub.add_parser("export-episode", help="Export an Organism episode to BrainBuilder")
+    p_bb_exp.add_argument("--task-domain", required=True)
+    p_bb_exp.add_argument("--prompt", required=True)
+    p_bb_exp.add_argument("--response", required=True)
+    p_bb_exp.add_argument("--fitness", type=float, default=0.9)
+    p_bb_exp.add_argument("--run-id", default=None)
+    p_bb_exp.add_argument("--unsafe", action="store_true")
+    p_bb_exp.add_argument("--tags", nargs="*", default=[])
+    p_bb_exp.set_defaults(func=_cmd_brainbuilder)
 
     args = parser.parse_args(list(argv) if argv is not None else None)
     try:

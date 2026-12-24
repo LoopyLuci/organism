@@ -51,6 +51,8 @@ __all__ = [
     "ApoptosisService",
     "AutonomicController",
     "BindingRecord",
+    "BrainBuilderBridge",
+    "BrainBuilderPaths",
     "CapabilityFilter",
     "CapabilityScopes",
     "CircadianClock",
@@ -88,6 +90,7 @@ __all__ = [
     "ModalityUnavailable",
     "ModuleRole",
     "MorphogenesisTracker",
+    "OrganismEpisode",
     "OrganismModule",
     "PerceptionInput",
     "PerceptionSignature",
@@ -111,6 +114,7 @@ __all__ = [
     "__version__",
     "compute_policy_digest",
     "digest_of",
+    "discover_brainbuilder",
     "kleiber_declared_share",
     "make_contract",
     "run_handle",
@@ -119,6 +123,12 @@ __all__ = [
 
 from organism_sdk.apoptosis import ApoptosisService, MemoryExport
 from organism_sdk.autonomic import AutonomicController, RouterExposedParams
+from organism_sdk.brainbuilder_bridge import (
+    BrainBuilderBridge,
+    BrainBuilderPaths,
+    OrganismEpisode,
+    discover_brainbuilder,
+)
 from organism_sdk.circadian import CircadianClock, kleiber_declared_share
 from organism_sdk.degradation import (
     DegradationMachine,
@@ -130,4 +140,3 @@ from organism_sdk.hormone import HormoneBus, HormoneCoefficients, HormoneLevels
 from organism_sdk.immune import ImmuneLayer
 from organism_sdk.interoceptive import HealthVector, InteroceptiveStateEstimator
 from organism_sdk.morphogenesis import DevelopmentalGenome, DevelopmentalStage, MorphogenesisTracker
-
