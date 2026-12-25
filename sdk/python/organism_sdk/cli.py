@@ -598,6 +598,38 @@ def _cmd_brainbuilder(args: argparse.Namespace) -> int:
     _print({"ok": False, "error": f"unknown brainbuilder subcommand: {action}"})
     return 2
 
+
+
+def _cmd_scale(args: argparse.Namespace) -> int:
+    from organism_sdk.scale_engine import CompositionalExpertFederation
+
+    fed = CompositionalExpertFederation.for_hardware(
+        hardware=str(getattr(args, "hardware", "shivati")),
+        extra_nodes=int(getattr(args, "extra_nodes", 0)),
+    )
+    action = str(args.scale_command)
+    target = str(getattr(args, "target_params", "1e303"))
+    if action == "plan":
+        out = fed.plan_scale(
+            target,
+            base_params_raw=str(getattr(args, "base_params", "4B")),
+            top_k=int(getattr(args, "top_k", 2)),
+            precision_bits=int(getattr(args, "precision_bits", 4)),
+        )
+        _print(out)
+        return 0 if out.get("ok") else 1
+    if action == "federate":
+        out = fed.federate(target, top_k=int(getattr(args, "top_k", 2)))
+        _print(out)
+        return 0 if out.get("ok") else 1
+    if action == "verify":
+        out = fed.verify(target)
+        _print(out)
+        return 0 if out.get("ok") else 1
+    _print({"ok": False, "error": f"Unknown scale action: {action}"})
+    return 2
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="organism", description="Organism substrate CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -853,6 +885,41 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_bb_exp.add_argument("--unsafe", action="store_true")
     p_bb_exp.add_argument("--tags", nargs="*", default=[])
     p_bb_exp.set_defaults(func=_cmd_brainbuilder)
+
+
+    # --- Organism Distributed Ultra-Scale Orchestrator (organism-scale-v1) ---
+    scale_hw_parent = argparse.ArgumentParser(add_help=False)
+    scale_hw_parent.add_argument(
+        "--hardware", default="shivati", choices=["shivati", "multi-gpu", "cluster"]
+    )
+    scale_hw_parent.add_argument("--extra-nodes", dest="extra_nodes", type=int, default=0)
+
+    p_sc = sub.add_parser("scale", help="Distributed ultra-scale & compositional expert planner")
+    sc_sub = p_sc.add_subparsers(dest="scale_command", required=True)
+
+    p_sc_plan = sc_sub.add_parser(
+        "plan", parents=[scale_hw_parent], help="Plan physical, active, and virtual scale"
+    )
+    p_sc_plan.add_argument("--base-params", dest="base_params", default="4B")
+    p_sc_plan.add_argument("--target-params", dest="target_params", default="1e303")
+    p_sc_plan.add_argument("--top-k", dest="top_k", type=int, default=2)
+    p_sc_plan.add_argument("--precision-bits", dest="precision_bits", type=int, default=4)
+    p_sc_plan.set_defaults(func=_cmd_scale)
+
+    p_sc_fed = sc_sub.add_parser(
+        "federate", parents=[scale_hw_parent], help="Build compositional expert routing table"
+    )
+    p_sc_fed.add_argument("--target-params", dest="target_params", default="1e303")
+    p_sc_fed.add_argument("--top-k", dest="top_k", type=int, default=2)
+    p_sc_fed.set_defaults(func=_cmd_scale)
+
+    p_sc_ver = sc_sub.add_parser(
+        "verify",
+        parents=[scale_hw_parent],
+        help="Verify arbitrary-scale & VRAM-courtesy invariants",
+    )
+    p_sc_ver.add_argument("--target-params", dest="target_params", default="1e303")
+    p_sc_ver.set_defaults(func=_cmd_scale)
 
     args = parser.parse_args(list(argv) if argv is not None else None)
     try:
