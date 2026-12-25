@@ -601,6 +601,63 @@ def _cmd_brainbuilder(args: argparse.Namespace) -> int:
 
 
 
+
+
+def _cmd_gate(args: argparse.Namespace) -> int:
+    from organism_sdk.promotion_gate import OrganismPromotionGate, PromotionCandidate
+
+    gate = OrganismPromotionGate(
+        bundle_dir=getattr(args, "bundle_dir", None),
+        ledger_path=getattr(args, "ledger", None),
+    )
+    action = str(args.gate_command)
+    if action == "status":
+        _print(gate.status())
+        return 0
+    if action == "verify":
+        res = gate.verify()
+        _print(res)
+        return 0 if res.get("ok") else 1
+    if action == "evaluate":
+        cand_file = Path(str(args.candidate))
+        cand_data = json.loads(cand_file.read_text(encoding="utf-8"))
+        cand = PromotionCandidate.from_dict(cand_data)
+        inc: PromotionCandidate | None = None
+        if getattr(args, "incumbent", None):
+            inc_data = json.loads(Path(str(args.incumbent)).read_text(encoding="utf-8"))
+            inc = PromotionCandidate.from_dict(inc_data)
+        rec = gate.evaluate(cand, inc, record_to_ledger=bool(getattr(args, "record", False)))
+        _print(rec)
+        return 0 if rec["decision"] == "PROMOTED" else 1
+    _print({"ok": False, "error": f"unknown gate subcommand: {action}"})
+    return 2
+
+
+def _cmd_mesh(args: argparse.Namespace) -> int:
+    from organism_sdk.agent_mesh import UnifiedAgentMesh
+
+    mesh = UnifiedAgentMesh()
+    action = str(args.mesh_command)
+    if action == "status":
+        _print(mesh.status())
+        return 0
+    if action == "verify":
+        res = mesh.verify()
+        _print(res)
+        return 0 if res.get("ok") else 1
+    if action == "route":
+        res = mesh.route(
+            str(args.source),
+            str(args.target),
+            source_modality=str(getattr(args, "source_modality", "text")),
+            target_modality=str(getattr(args, "target_modality", "text")),
+        )
+        _print(res)
+        return 0
+    _print({"ok": False, "error": f"unknown mesh subcommand: {action}"})
+    return 2
+
+
 def _cmd_brainy(args: argparse.Namespace) -> int:
     from organism_sdk.brainy_agent import BrainyArchitectureRequest, OrganismBrainyAgent
 
@@ -1002,6 +1059,44 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Inspect real-time direct audio-token voice co-design config",
     )
     p_br_voice.set_defaults(func=_cmd_brainy)
+
+
+    # --- gate (7-model blinded Promotion Gate MoE/MoA) ---
+    p_gate = sub.add_parser("gate", help="7-model blinded Promotion Gate MoE/MoA engine")
+    gate_sub = p_gate.add_subparsers(dest="gate_command", required=True)
+    p_gate_st = gate_sub.add_parser("status", help="Inspect Promotion Gate bundle & ledger status")
+    p_gate_st.add_argument("--bundle-dir", dest="bundle_dir", default=None)
+    p_gate_st.add_argument("--ledger", default=None)
+    p_gate_st.set_defaults(func=_cmd_gate)
+
+    p_gate_ev = gate_sub.add_parser("evaluate", help="Evaluate a candidate model JSON")
+    p_gate_ev.add_argument("--candidate", required=True)
+    p_gate_ev.add_argument("--incumbent", default=None)
+    p_gate_ev.add_argument("--record", action="store_true")
+    p_gate_ev.add_argument("--bundle-dir", dest="bundle_dir", default=None)
+    p_gate_ev.add_argument("--ledger", default=None)
+    p_gate_ev.set_defaults(func=_cmd_gate)
+
+    p_gate_ver = gate_sub.add_parser("verify", help="Verify Promotion Gate & adversarial invariants")
+    p_gate_ver.add_argument("--bundle-dir", dest="bundle_dir", default=None)
+    p_gate_ver.add_argument("--ledger", default=None)
+    p_gate_ver.set_defaults(func=_cmd_gate)
+
+    # --- mesh (Unified 6-Node Multi-Agent & Model Mesh) ---
+    p_mesh = sub.add_parser("mesh", help="Unified 6-node multi-agent & model mesh router")
+    mesh_sub = p_mesh.add_subparsers(dest="mesh_command", required=True)
+    p_mesh_st = mesh_sub.add_parser("status", help="Show all 6 mesh nodes and handoff edges")
+    p_mesh_st.set_defaults(func=_cmd_mesh)
+
+    p_mesh_rt = mesh_sub.add_parser("route", help="Compute shortest-path cross-agent handoff route")
+    p_mesh_rt.add_argument("--from", dest="source", required=True)
+    p_mesh_rt.add_argument("--to", dest="target", required=True)
+    p_mesh_rt.add_argument("--source-modality", dest="source_modality", default="text")
+    p_mesh_rt.add_argument("--target-modality", dest="target_modality", default="text")
+    p_mesh_rt.set_defaults(func=_cmd_mesh)
+
+    p_mesh_ver = mesh_sub.add_parser("verify", help="Verify full 6-node mesh & recursive handoffs")
+    p_mesh_ver.set_defaults(func=_cmd_mesh)
 
     args = parser.parse_args(list(argv) if argv is not None else None)
     try:
