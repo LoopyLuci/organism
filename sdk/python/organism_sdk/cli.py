@@ -600,6 +600,48 @@ def _cmd_brainbuilder(args: argparse.Namespace) -> int:
 
 
 
+
+def _cmd_brainy(args: argparse.Namespace) -> int:
+    from organism_sdk.brainy_agent import BrainyArchitectureRequest, OrganismBrainyAgent
+
+    agent = OrganismBrainyAgent(
+        meta_dir=getattr(args, "meta_dir", None),
+        brainbuilder_root=getattr(args, "brainbuilder_root", None),
+        hardware=str(getattr(args, "hardware", "shivati")),
+        extra_nodes=int(getattr(args, "extra_nodes", 0)),
+    )
+    action = str(args.brainy_command)
+    if action == "status":
+        _print(agent.status())
+        return 0
+    if action == "design":
+        req = BrainyArchitectureRequest(
+            name=str(getattr(args, "name", "BrainyNextGenHybrid")),
+            family=str(getattr(args, "family", "hybrid_mamba_transformer")),
+            target_params=str(getattr(args, "target_params", "4B")),
+            base_params=str(getattr(args, "base_params", "4B")),
+            hardware=str(getattr(args, "hardware", "shivati")),
+            precision_bits=int(getattr(args, "precision_bits", 4)),
+            top_k=int(getattr(args, "top_k", 2)),
+        )
+        _print(agent.design(req))
+        return 0
+    if action == "federate":
+        _print(
+            agent.federate_architecture(
+                name=str(getattr(args, "name", "BrainyNextGenHybrid")),
+                target_params=str(getattr(args, "target_params", "1e303")),
+                top_k=int(getattr(args, "top_k", 2)),
+            )
+        )
+        return 0
+    if action == "voice":
+        _print(agent.voice_session())
+        return 0
+    _print({"ok": False, "error": f"unknown brainy subcommand: {action}"})
+    return 2
+
+
 def _cmd_scale(args: argparse.Namespace) -> int:
     from organism_sdk.scale_engine import CompositionalExpertFederation
 
@@ -921,6 +963,46 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_sc_ver.add_argument("--target-params", dest="target_params", default="1e303")
     p_sc_ver.set_defaults(func=_cmd_scale)
 
+
+    # --- Organism Native Brainy AI/ML Meta-Agent (brainy-meta-agent-v1) ---
+    p_br = sub.add_parser("brainy", help="Brainy AI/ML & next-gen neural architecture meta-agent")
+    p_br.add_argument("--meta-dir", dest="meta_dir", default=None)
+    p_br.add_argument("--brainbuilder-root", dest="brainbuilder_root", default=None)
+    br_sub = p_br.add_subparsers(dest="brainy_command", required=True)
+
+    p_br_stat = br_sub.add_parser(
+        "status", parents=[scale_hw_parent], help="Inspect Brainy & 8-model Meta-Ensemble status"
+    )
+    p_br_stat.set_defaults(func=_cmd_brainy)
+
+    p_br_des = br_sub.add_parser(
+        "design", parents=[scale_hw_parent], help="Design a neural architecture & PyTorch scaffold"
+    )
+    p_br_des.add_argument("--name", default="BrainyNextGenHybrid")
+    p_br_des.add_argument("--family", default="hybrid_mamba_transformer")
+    p_br_des.add_argument("--base-params", dest="base_params", default="4B")
+    p_br_des.add_argument("--target-params", dest="target_params", default="4B")
+    p_br_des.add_argument("--top-k", dest="top_k", type=int, default=2)
+    p_br_des.add_argument("--precision-bits", dest="precision_bits", type=int, default=4)
+    p_br_des.set_defaults(func=_cmd_brainy)
+
+    p_br_fed = br_sub.add_parser(
+        "federate",
+        parents=[scale_hw_parent],
+        help="Register a Brainy architecture into Organism's compositional federation",
+    )
+    p_br_fed.add_argument("--name", default="BrainyNextGenHybrid")
+    p_br_fed.add_argument("--target-params", dest="target_params", default="1e303")
+    p_br_fed.add_argument("--top-k", dest="top_k", type=int, default=2)
+    p_br_fed.set_defaults(func=_cmd_brainy)
+
+    p_br_voice = br_sub.add_parser(
+        "voice",
+        parents=[scale_hw_parent],
+        help="Inspect real-time direct audio-token voice co-design config",
+    )
+    p_br_voice.set_defaults(func=_cmd_brainy)
+
     args = parser.parse_args(list(argv) if argv is not None else None)
     try:
         return int(args.func(args))
@@ -932,3 +1014,4 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
