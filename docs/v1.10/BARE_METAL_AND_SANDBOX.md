@@ -73,13 +73,63 @@ Module: `organism_sdk.sandbox`
 ### Behavior
 
 - **Linux:** rlimits + best-effort namespaces; degrade when caps missing.
-- **macOS / Windows / restricted VMs / nested containers:** rlimits when
-  available; namespaces marked degraded; spawn + shell-escape refuse still work.
+- **Windows:** an AppContainer and a job object, when the policy selects them. See
+  [Windows: AppContainer and a job object](#windows-appcontainer-and-a-job-object).
+  Without that selection, Windows runs as before: no containment, and the result says so.
+- **macOS / restricted VMs / nested containers:** rlimits when available;
+  namespaces marked degraded; spawn + shell-escape refuse still work.
 - **Self-sandbox:** `wrap_self` / `SandboxPolicy.self_containment()` for worker
   pool, generative, soak, federation children.
 - **Generative:** existing `SafeSandbox` (AST) composes via
   `run_under_organism_jail` / `OrganismSandbox.run_generative_source`.
 - **CPU Everywhere:** no GPU hard-dep. **Docker never required.**
+
+### Windows: AppContainer and a job object
+
+Module `organism_sdk.sandbox.windows`. `ProcessJail` uses it when the policy selects it.
+Nothing here needs administrator rights.
+
+| Setting (env var) | Manual (default) | Auto |
+|---|---|---|
+| `windows_isolation` (`ORGANISM_JAIL_WINDOWS_ISOLATION`) | The provider is exactly `windows_provider`. A run whose provider cannot be created is refused. | AppContainer when this host can create one. Otherwise the run goes on without it, and `degraded` says `windows_containment_unavailable`. |
+| `windows_provider` (`ORGANISM_JAIL_WINDOWS_PROVIDER`) | `appcontainer`, or `none`. The default is no Windows containment, as before. | Ignored. |
+| `windows_read_paths`, `windows_write_paths` | Granted to the run's container, and revoked when it ends. | Same. |
+
+To turn it on with the defaults: `ORGANISM_JAIL_WINDOWS_PROVIDER=appcontainer`.
+
+What a run gets:
+
+- **Files.** The child reads and writes only the granted paths, plus the system folders that every
+  app can read. Verified: a file on `X:` and a file in a scratch folder were both denied to the child.
+- **Network.** `allow_network=False` gives no network at all, loopback included (verified against a
+  live listener). `allow_network=True` gives outbound to any host (the `internetClient` capability).
+  An allowlist cannot be enforced on Windows, so `enforce_network` is refused in both modes. The work
+  executor therefore still refuses to run here.
+- **Resources.** A job object caps each process's committed memory (`max_rss_mb`), the active
+  process count (`max_nproc`) and per-process user CPU time (`cpu_time_s`), and applies UI
+  restrictions. The whole process tree is killed on timeout and when the job closes. The memory limit
+  is enforced: a 900 MB allocation fails under a 256 MB cap (verified). Windows has no per-process
+  RSS or open-file limit, so `max_fds` is reported as `max_fds_not_applied_windows`.
+- **Environment.** `USERPROFILE`, `LOCALAPPDATA`, `APPDATA`, `TEMP` and `TMP` point into the
+  container's own folder, so the child never sees the real profile. `LOCALAPPDATA` and `APPDATA`
+  are the ones that matter: with an explicit environment block, the launch fails with error 203 unless
+  they point into the container folder (verified).
+- **Reporting.** `JailResult.provider` and `JailResult.isolation_applied` say what the run got.
+- **Grants.** Each grant is recorded in a per-process journal under
+  `%LOCALAPPDATA%\Organism\sandbox\grants` before it is made. The journal is cleared when the run ends.
+  A journal left by a process that has exited is swept at the start of the next run.
+
+Not done yet:
+
+- **Python children.** Verified: `python -c` runs under AppContainer when the interpreter's venv and
+  base install folders are passed in `windows_read_paths`. Without them the launch fails with
+  "failed to locate pyvenv.cfg: Access is denied". The grant takes about 3 seconds per run for a base
+  install this size. The venv launcher writes a "Failed to find real location" warning to stderr,
+  which does not stop the run.
+- **Persistent runtime grants.** There is no one-time `prepare` step for runtime folders yet.
+- **Network allowlist.** A host allowlist would need the egress proxy, which listens on loopback.
+  AppContainer blocks loopback unless the container is given a loopback exemption. I have not checked
+  whether setting one needs administrator rights. This is not built.
 
 ### CLI
 
@@ -105,6 +155,8 @@ Ops panel: host badge, sandbox badge, **Sandbox self-check** button.
 
 - `v110:bare_sandbox` — `sdk/python/tests/test_v110_bare_sandbox.py`
 - `v110:desktop_ops_sandbox` — `desktop/tests/test_v110_ops_sandbox.py`
+- `v113:windows_sandbox` — `sdk/python/tests/test_v113_windows_sandbox.py` (31 tests; 10 of them
+  run real AppContainer children and need Windows)
 
 ## Non-goals (unchanged)
 

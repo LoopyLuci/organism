@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 from organism_sdk.envstore import without_stored
+from organism_sdk.sandbox import windows as _win
 from organism_sdk.sandbox.egress import Allow, EgressProxy
 from organism_sdk.sandbox.policy import SandboxPolicy
 
@@ -45,6 +46,10 @@ class JailResult:
     duration_ms: float = 0.0
     pid: int | None = None
     platform: str = field(default_factory=platform.system)
+    # Windows: "appcontainer" when the run had a container, else None. isolation_applied names
+    # what the container and job object actually did, so a caller can read the containment.
+    provider: str | None = None
+    isolation_applied: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -61,6 +66,8 @@ class JailResult:
             "duration_ms": self.duration_ms,
             "pid": self.pid,
             "platform": self.platform,
+            "provider": self.provider,
+            "isolation_applied": list(self.isolation_applied),
         }
 
 
@@ -107,6 +114,8 @@ def capabilities() -> dict[str, Any]:
         has_seccomp = True
     except Exception:  # noqa: BLE001 - a best-effort probe: any failure means seccomp is unavailable
         has_seccomp = False
+    windows = sys.platform == "win32"
+    appcontainer = bool(_win.probe()[0]) if windows else False
     return {
         "platform": platform.system(),
         "linux": linux,
@@ -123,6 +132,10 @@ def capabilities() -> dict[str, Any]:
         "cpu_everywhere": True,
         "docker_required": False,
         "native_sandbox": True,
+        # Windows: AppContainer and a job object (windows.py). The provider is what a run would get.
+        "windows_job_objects": windows,
+        "windows_appcontainer": appcontainer,
+        "windows_provider": "appcontainer" if appcontainer else None,
         # Honest: isolation is only real when the jail reports namespaces_used including net.
         "claims_isolation_without_report": False,
     }
@@ -436,11 +449,132 @@ class ProcessJail:
     ) -> JailResult:
         """`on_start` is called with the child's pid, which is also its process group, as soon as
         the child runs. If it raises, the child is killed and the error propagates."""
+        provider, refusal, degraded = _win.select_provider(self.policy)
+        if refusal is not None:
+            return JailResult(ok=False, refused=refusal, degraded=list(degraded))
+        if provider == "appcontainer":
+            return self._run_appcontainer(
+                argv,
+                env=env,
+                input_bytes=input_bytes,
+                cwd=cwd,
+                on_start=on_start,
+                degraded=degraded,
+            )
         if self.policy.enforce_network:
             return self._run_enforced(
                 argv, env=env, input_bytes=input_bytes, cwd=cwd, on_start=on_start
             )
-        return self._run(argv, env=env, input_bytes=input_bytes, cwd=cwd, on_start=on_start)
+        return self._run(
+            argv,
+            env=env,
+            input_bytes=input_bytes,
+            cwd=cwd,
+            on_start=on_start,
+            degraded=degraded,
+        )
+
+    def _child_env(self, env: dict[str, str] | None) -> dict[str, str]:
+        """The child's environment: the allowlist when the policy names one, else the parent's
+        environment with the scrubbed prefixes removed. Always marks the child as in a jail."""
+        if self.policy.env_allowlist is not None:
+            child_env = allowlisted_env(self.policy.env_allowlist, extra=env)
+        else:
+            child_env = dict(os.environ)
+            if env:
+                child_env.update(env)
+            for prefix in self.policy.scrub_env_prefixes:
+                for k in list(child_env):
+                    if k.startswith(prefix) or k == prefix.rstrip("_"):
+                        child_env.pop(k, None)
+            child_env = without_stored(child_env)
+        child_env["ORGANISM_IN_JAIL"] = "1"
+        child_env["ORGANISM_JAIL_LABEL"] = self.policy.label
+        return child_env
+
+    def _run_appcontainer(
+        self,
+        argv: Sequence[str],
+        *,
+        env: dict[str, str] | None,
+        input_bytes: bytes | None,
+        cwd: str | None,
+        on_start: Callable[[int], None] | None,
+        degraded: Sequence[str],
+    ) -> JailResult:
+        """Run argv in a Windows AppContainer under a job object (windows.py). Only the policy's
+        read and write paths are reachable; the network is none, or outbound when the policy allows
+        it. What the policy asks for that Windows cannot do is named in `degraded`, not dropped."""
+        argv = [str(a) for a in argv]
+        try:
+            _check_shell_escape(argv, self.policy)
+        except JailRefused as e:
+            return JailResult(ok=False, refused=str(e), degraded=list(degraded))
+        notes = list(degraded)
+        if self.policy.max_fds:
+            notes.append("max_fds_not_applied_windows")
+        if self.policy.allow_network and self.policy.network_allowlist:
+            notes.append("network_allowlist_not_enforced")
+        if self.policy.cpu_quota is not None:
+            notes.append("cpu_quota_unavailable")
+        if self.policy.cpu_affinity:
+            notes.append("cpu_affinity_unavailable")
+        if self.policy.nice is not None:
+            notes.append("nice_unavailable")
+        if self.policy.seccomp_profile:
+            notes.append("seccomp_unavailable")
+        if self.policy.devices:
+            notes.append("devices_not_bound")
+        allow_internet = not self.policy.effective_isolate_network()
+        spec = _win.ContainerSpec(
+            read_paths=tuple(self.policy.windows_read_paths),
+            write_paths=tuple(self.policy.windows_write_paths),
+            allow_internet=allow_internet,
+            memory_mb=self.policy.max_rss_mb or None,
+            max_processes=self.policy.max_nproc or None,
+            cpu_time_s=self.policy.cpu_time_s or None,
+            timeout_s=self.policy.timeout_s,
+        )
+        network = "network:internetClient" if allow_internet else "network:none"
+        applied_header = ["appcontainer", "fs:per_run_grants", network]
+        run = _win.run_in_appcontainer(
+            argv,
+            env=self._child_env(env),
+            cwd=cwd or self.policy.workdir,
+            input_bytes=input_bytes,
+            spec=spec,
+            on_start=on_start,
+        )
+        if run.refused is not None:
+            return JailResult(
+                ok=False,
+                refused=run.refused,
+                degraded=list(dict.fromkeys(notes + run.degraded)),
+                provider="appcontainer",
+                isolation_applied=[],
+                duration_ms=run.duration_ms,
+            )
+        if run.spawn_error is not None:
+            return JailResult(
+                ok=False,
+                stderr=f"spawn_failed:AppContainer:winerror={run.spawn_error}",
+                degraded=list(dict.fromkeys(notes + ["spawn_failed:appcontainer"])),
+                provider="appcontainer",
+                duration_ms=run.duration_ms,
+            )
+        ok = (not run.timed_out) and run.exit_code == 0
+        return JailResult(
+            ok=ok,
+            exit_code=run.exit_code,
+            stdout=run.stdout.decode("utf-8", errors="replace"),
+            stderr=run.stderr.decode("utf-8", errors="replace"),
+            timed_out=run.timed_out,
+            degraded=list(dict.fromkeys(notes + run.degraded)),
+            duration_ms=run.duration_ms,
+            pid=run.pid,
+            provider="appcontainer",
+            isolation_applied=applied_header + list(run.applied),
+        )
 
     def _run_enforced(
         self,
@@ -511,6 +645,7 @@ class ProcessJail:
         input_bytes: bytes | None = None,
         cwd: str | None = None,
         on_start: Callable[[int], None] | None = None,
+        degraded: Sequence[str] = (),
     ) -> JailResult:
         argv = [str(a) for a in argv]
         try:
@@ -518,21 +653,10 @@ class ProcessJail:
         except JailRefused as e:
             return JailResult(ok=False, refused=str(e), exit_code=None)
 
-        if self.policy.env_allowlist is not None:
-            child_env = allowlisted_env(self.policy.env_allowlist, extra=env)
-        else:
-            child_env = dict(os.environ)
-            if env:
-                child_env.update(env)
-            for prefix in self.policy.scrub_env_prefixes:
-                for k in list(child_env):
-                    if k.startswith(prefix) or k == prefix.rstrip("_"):
-                        child_env.pop(k, None)
-            child_env = without_stored(child_env)
-        child_env["ORGANISM_IN_JAIL"] = "1"
-        child_env["ORGANISM_JAIL_LABEL"] = self.policy.label
+        child_env = self._child_env(env)
 
-        ns_flags, ns_attempted, degraded = _plan_namespaces(self.policy)
+        ns_flags, ns_attempted, planned_degraded = _plan_namespaces(self.policy)
+        degraded = [*degraded, *planned_degraded]
         caps = capabilities()
         # OC-5 fail-closed: refuse rather than run open when isolation was required.
         if (

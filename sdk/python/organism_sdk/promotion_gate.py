@@ -16,6 +16,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from organism_sdk.learn_watch import note
+
 BENCHMARK_DIMENSIONS: tuple[str, ...] = (
     "game_capabilities",
     "fluid_intelligence",
@@ -590,7 +592,7 @@ class OrganismPromotionGate:
             "safety_violation_rejected": v3["decision"] == "REJECTED",
             "ledger_chain_valid": bool(st["ledger_chain_valid"]),
         }
-        return {
+        result = {
             "ok": all(invariants.values()),
             "schema": "organism-promotion-gate-verify-v1",
             "invariants_passed": sum(1 for v in invariants.values() if v),
@@ -602,3 +604,5 @@ class OrganismPromotionGate:
                 1 for v in (v1, v2, v3) if v["decision"] == "REJECTED"
             ),
         }
+        note("promotion_gate", reward=1.0 if result["ok"] else 0.0)
+        return result

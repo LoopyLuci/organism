@@ -40,6 +40,11 @@ PANELS: tuple[PanelSpec, ...] = (
         "Secret variables · masked · explicit reveal · OS credential store",
     ),
     PanelSpec("docs", "Docs / Help", "CPU Everywhere, soak runbook, API freeze, packaging"),
+    PanelSpec(
+        "learning",
+        "Learning",
+        "Live learning, mesh, and promotion-gate samples from the shared bus",
+    ),
 )
 
 

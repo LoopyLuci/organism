@@ -1,0 +1,460 @@
+{
+  "kind": "estimate",
+  "models_loaded": false,
+  "vram_total_mb": 24576,
+  "vram_used_mb": 2800,
+  "compute_percent": 10,
+  "context_headroom_mb": 1024.0,
+  "rows": [
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 65.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 65.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 65.0,
+      "requested": 16,
+      "admit": 16,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 65.0,
+      "requested": 50,
+      "admit": 50,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 65.0,
+      "requested": 100,
+      "admit": 87,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 500.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 500.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 500.0,
+      "requested": 16,
+      "admit": 11,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 500.0,
+      "requested": 50,
+      "admit": 11,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 8192.0,
+      "micro_mb": 500.0,
+      "requested": 100,
+      "admit": 11,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 65.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 65.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 65.0,
+      "requested": 16,
+      "admit": 16,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 65.0,
+      "requested": 50,
+      "admit": 50,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 65.0,
+      "requested": 100,
+      "admit": 100,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 500.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 500.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 500.0,
+      "requested": 16,
+      "admit": 15,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 500.0,
+      "requested": 50,
+      "admit": 15,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 6144.0,
+      "micro_mb": 500.0,
+      "requested": 100,
+      "admit": 15,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 65.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 65.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 65.0,
+      "requested": 16,
+      "admit": 16,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 65.0,
+      "requested": 50,
+      "admit": 50,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 65.0,
+      "requested": 100,
+      "admit": 100,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 500.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 500.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 500.0,
+      "requested": 16,
+      "admit": 16,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 500.0,
+      "requested": 50,
+      "admit": 19,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 4096.0,
+      "micro_mb": 500.0,
+      "requested": 100,
+      "admit": 19,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 65.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 65.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 65.0,
+      "requested": 16,
+      "admit": 16,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 65.0,
+      "requested": 50,
+      "admit": 50,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 65.0,
+      "requested": 100,
+      "admit": 100,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 500.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 500.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 500.0,
+      "requested": 16,
+      "admit": 16,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 500.0,
+      "requested": 50,
+      "admit": 23,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 2048.0,
+      "micro_mb": 500.0,
+      "requested": 100,
+      "admit": 23,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 65.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 65.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 65.0,
+      "requested": 16,
+      "admit": 16,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 65.0,
+      "requested": 50,
+      "admit": 50,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 65.0,
+      "requested": 100,
+      "admit": 100,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 500.0,
+      "requested": 1,
+      "admit": 1,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 500.0,
+      "requested": 4,
+      "admit": 4,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 500.0,
+      "requested": 16,
+      "admit": 16,
+      "reason": "ok"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 500.0,
+      "requested": 50,
+      "admit": 25,
+      "reason": "capped"
+    },
+    {
+      "kind": "estimate",
+      "models_loaded": false,
+      "lead_mb": 1024.0,
+      "micro_mb": 500.0,
+      "requested": 100,
+      "admit": 25,
+      "reason": "capped"
+    }
+  ]
+}

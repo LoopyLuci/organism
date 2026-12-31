@@ -24,8 +24,9 @@ def test_fifteen_panels():
         "ops",
         "envvars",
         "docs",
+        "learning",
     ]
-    assert len(PANELS) == 15
+    assert len(PANELS) == 16
     assert set(PANEL_CLASSES) == set(ids)
 
 

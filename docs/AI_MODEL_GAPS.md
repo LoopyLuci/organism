@@ -4,6 +4,8 @@ Date: 2026-11-04. Scope: what Organism does not yet provide that the KotMoE agen
 later model will need. Each gap cites the file that shows it (repo-relative paths). Nothing here is a bug report
 against the current Python reference unless it says so.
 
+Model philosophy and the Training Gate: see docs/MODEL-PHILOSOPHY.md.
+
 Priority:
 - **P0** blocks a Lightspeed stage (A to C) or a basic agent path.
 - **P1** blocks a later stage (D to F) or a platform (Android, many-core).

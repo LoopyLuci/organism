@@ -1,0 +1,168 @@
+{
+  "schema_version": "organism-brainbuilder-v1",
+  "generated_at_utc": "unix:1798151684",
+  "brainbuilder_root": "Z:\\Projects\\BrainBuilder",
+  "organism_root": "X:\\Projects\\Organism",
+  "brainbuilder_cli": "Z:\\Projects\\BrainBuilder\\target\\release\\brainbuilder.exe",
+  "python_scripts": {
+    "heos_orchestrator": "Z:\\Projects\\BrainBuilder\\scripts\\heos_orchestrator.py",
+    "model_surgeon": "Z:\\Projects\\BrainBuilder\\scripts\\model_surgeon.py",
+    "moe_moa_trainer": "Z:\\Projects\\BrainBuilder\\scripts\\moe_moa_trainer.py",
+    "organism_bridge": "Z:\\Projects\\BrainBuilder\\scripts\\organism_bridge.py"
+  },
+  "components_summary": {
+    "available": true,
+    "path": "Z:\\Projects\\BrainBuilder\\registry\\components.json",
+    "total_entries": 51,
+    "categories": {
+      "audio_encoders": 5,
+      "cross_link_integrations": 1,
+      "language_backbones": 10,
+      "moa_aggregators": 2,
+      "model_surgery_ops": 6,
+      "moe_experts": 5,
+      "moe_moa_blueprints": 1,
+      "moe_routers": 2,
+      "projectors": 4,
+      "training_modes": 9,
+      "vision_encoders": 6
+    }
+  },
+  "models": [
+    {
+      "id": "game-vlm-qwen35-4b-qwen4distill-v2",
+      "kind": "multimodal_vlm",
+      "path": "Z:\\Projects\\BrainBuilder\\checkpoints\\game-vlm-qwen35-4b-qwen4distill-v2",
+      "format": "lora_adapter",
+      "param_budget": 4000000000,
+      "capabilities": [
+        "vision",
+        "tool_calling",
+        "game_control",
+        "long_horizon_planning"
+      ],
+      "safety_bounds": {
+        "advisory_only_default": true,
+        "allow_hardware_mutation": false,
+        "require_safety_gate": true
+      },
+      "standalone_capable": true,
+      "moa_capable": true
+    },
+    {
+      "id": "game-vlm-qwen35-4b-stardew-v3",
+      "kind": "multimodal_vlm",
+      "path": "Z:\\Projects\\BrainBuilder\\checkpoints\\game-vlm-qwen35-4b-stardew-v3",
+      "format": "lora_adapter",
+      "param_budget": 4000000000,
+      "capabilities": [
+        "vision",
+        "tool_calling",
+        "game_control",
+        "long_horizon_planning"
+      ],
+      "safety_bounds": {
+        "advisory_only_default": true,
+        "allow_hardware_mutation": false,
+        "require_safety_gate": true
+      },
+      "standalone_capable": true,
+      "moa_capable": true
+    },
+    {
+      "id": "game-vlm-qwen35-4b-v1",
+      "kind": "multimodal_vlm",
+      "path": "Z:\\Projects\\BrainBuilder\\checkpoints\\game-vlm-qwen35-4b-v1",
+      "format": "lora_adapter",
+      "param_budget": 4000000000,
+      "capabilities": [
+        "vision",
+        "tool_calling",
+        "game_control",
+        "long_horizon_planning"
+      ],
+      "safety_bounds": {
+        "advisory_only_default": true,
+        "allow_hardware_mutation": false,
+        "require_safety_gate": true
+      },
+      "standalone_capable": true,
+      "moa_capable": true
+    },
+    {
+      "id": "heos-v1",
+      "kind": "moe_moa_ensemble",
+      "path": "Z:\\Projects\\BrainBuilder\\checkpoints\\heos-v1",
+      "format": "safetensors+pt",
+      "param_budget": 1002320,
+      "capabilities": [
+        "hardware_optimization",
+        "telemetry_routing",
+        "watchdog_integration",
+        "safety_veto"
+      ],
+      "safety_bounds": {
+        "advisory_only_default": true,
+        "allow_hardware_mutation": false,
+        "require_safety_gate": true
+      },
+      "standalone_capable": true,
+      "moa_capable": true
+    },
+    {
+      "id": "versions",
+      "kind": "checkpoint_bundle",
+      "path": "Z:\\Projects\\BrainBuilder\\checkpoints\\versions",
+      "format": "pytorch",
+      "param_budget": 0,
+      "capabilities": [
+        "general"
+      ],
+      "safety_bounds": {
+        "advisory_only_default": true,
+        "allow_hardware_mutation": false,
+        "require_safety_gate": true
+      },
+      "standalone_capable": true,
+      "moa_capable": true
+    },
+    {
+      "id": "heos-v1-production",
+      "kind": "moe_moa_ensemble",
+      "path": "E:\\AIModels\\HEOS-v1",
+      "format": "modelmistress_bundle",
+      "param_budget": 1002320,
+      "capabilities": [
+        "hardware_optimization",
+        "watchdog_integration",
+        "advisory_audit"
+      ],
+      "safety_bounds": {
+        "advisory_only_default": true,
+        "allow_hardware_mutation": false,
+        "require_safety_gate": true
+      },
+      "standalone_capable": true,
+      "moa_capable": true
+    }
+  ],
+  "blueprints": [
+    {
+      "id": "heos-v1",
+      "name": "HEOS v1 -- Hardware Efficiency Optimizer System",
+      "expert_count": 5,
+      "top_k": 3,
+      "total_params": 775000,
+      "advisory_only": true
+    }
+  ],
+  "surgery_ops": [
+    "graft-head",
+    "upcycle-moe",
+    "attach-adapter",
+    "compose-moa",
+    "extract-standalone",
+    "prune-quantize"
+  ],
+  "episode_export_dir": "Z:\\Projects\\BrainBuilder\\datasets\\organism_exports"
+}

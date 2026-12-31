@@ -8,6 +8,7 @@ from organism_desktop.panels.contracts import ContractsPanel
 from organism_desktop.panels.docs import DocsPanel
 from organism_desktop.panels.envvars import EnvVarsPanel
 from organism_desktop.panels.home import HomePanel
+from organism_desktop.panels.learning import LearningPanel
 from organism_desktop.panels.metamodel import MetamodelPanel
 from organism_desktop.panels.needs_you import NeedsYouPanel
 from organism_desktop.panels.ops import OpsPanel
@@ -34,6 +35,7 @@ PANEL_CLASSES = {
     "ops": OpsPanel,
     "envvars": EnvVarsPanel,
     "docs": DocsPanel,
+    "learning": LearningPanel,
 }
 
 __all__ = ["PANEL_CLASSES"]

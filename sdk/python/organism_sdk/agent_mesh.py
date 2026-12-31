@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from organism_sdk.learn_watch import note
 from organism_sdk.promotion_gate import OrganismPromotionGate
 
 
@@ -309,7 +310,7 @@ class UnifiedAgentMesh:
             "brainy_to_gaming_agent_routable": r_voice["hops"] >= 1,
             "promotion_gate_verified": bool(gate_v["ok"]),
         }
-        return {
+        result = {
             "ok": all(invariants.values()),
             "schema": "organism-agent-mesh-verify-v1",
             "invariants_passed": sum(1 for v in invariants.values() if v),
@@ -323,3 +324,5 @@ class UnifiedAgentMesh:
                 "adversarial_rejected": gate_v["adversarial_rejected"],
             },
         }
+        note("mesh", reward=1.0 if result["ok"] else 0.0)
+        return result

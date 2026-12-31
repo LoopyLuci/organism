@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from organism_sdk.brainbuilder_bridge import BrainBuilderBridge
+from organism_sdk.learn_watch import note
 from organism_sdk.scale_engine import CompositionalExpertFederation
 
 BRAINY_SCHEMA_VERSION = "brainy-meta-agent-v1"
@@ -221,6 +222,7 @@ class OrganismBrainyAgent:
     ) -> dict[str, Any]:
         """Register a Brainy architecture into Organism's compositional expert federation."""
         routing = self.federation.federate(target_params, top_k=top_k)
+        note("federate")
         return {
             "ok": True,
             "schema_version": BRAINY_SCHEMA_VERSION,

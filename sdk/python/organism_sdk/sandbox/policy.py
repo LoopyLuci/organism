@@ -57,6 +57,26 @@ class SandboxPolicy:
     seccomp_profile: str | None = None  # "minimal" | None; applied when libseccomp is present
     # OC-11: device allow-list (interface only). Empty = CPU only (CPU Everywhere).
     devices: tuple[str, ...] = ()
+    # Windows containment (organism_sdk/sandbox/windows.py): an AppContainer per run, under a job object.
+    # "manual" (the default) uses exactly the provider in windows_provider, and refuses a run whose
+    # provider cannot be created here. "auto" uses AppContainer when this host can create one, and
+    # otherwise runs without it and says so in the result. windows_provider is ignored in auto.
+    windows_isolation: str = "manual"
+    # manual only: "appcontainer", or "none" (also None) for no Windows containment, as before.
+    windows_provider: str | None = None
+    # Paths the container may read, and paths it may also write. Granted for this run only.
+    windows_read_paths: tuple[str, ...] = ()
+    windows_write_paths: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.windows_isolation not in ("manual", "auto"):
+            raise ValueError(
+                f"windows_isolation must be 'manual' or 'auto', not {self.windows_isolation!r}"
+            )
+        if self.windows_provider not in (None, "none", "appcontainer"):
+            raise ValueError(
+                f"windows_provider must be 'appcontainer' or 'none', not {self.windows_provider!r}"
+            )
 
     def effective_isolate_network(self) -> bool:
         """OC-5: isolate when explicitly set, else when network is denied."""
@@ -72,6 +92,8 @@ class SandboxPolicy:
         d["devices"] = list(self.devices)
         if self.cpu_affinity is not None:
             d["cpu_affinity"] = list(self.cpu_affinity)
+        d["windows_read_paths"] = list(self.windows_read_paths)
+        d["windows_write_paths"] = list(self.windows_write_paths)
         d["effective_isolate_network"] = self.effective_isolate_network()
         return d
 
@@ -93,6 +115,8 @@ class SandboxPolicy:
                 return default
             return raw.strip().lower() in ("1", "true", "yes", "on")
 
+        isolation = (os.environ.get("ORGANISM_JAIL_WINDOWS_ISOLATION") or "manual").strip().lower()
+        provider = (os.environ.get("ORGANISM_JAIL_WINDOWS_PROVIDER") or "").strip().lower()
         base = cls(
             timeout_s=_f("ORGANISM_JAIL_TIMEOUT_S", 30.0),
             max_rss_mb=_i("ORGANISM_JAIL_MAX_RSS_MB", 512),
@@ -102,6 +126,8 @@ class SandboxPolicy:
             allow_network=_b("ORGANISM_JAIL_ALLOW_NETWORK", False),
             use_namespaces=_b("ORGANISM_JAIL_NAMESPACES", True),
             deny_shell_escape=_b("ORGANISM_JAIL_DENY_SHELL", True),
+            windows_isolation=isolation,
+            windows_provider=provider or None,
         )
         for k, v in overrides.items():
             if hasattr(base, k):
